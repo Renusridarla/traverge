@@ -302,5 +302,185 @@ export const hotelsData = [
     category: "Luxury",
     image: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80",
     distanceFromCenter: "0.1 km from Interlaken Promenade"
+  },
+
+  // Hyderabad Hotels
+  {
+    name: "Taj Falaknuma Palace",
+    destination: "Hyderabad",
+    country: "India",
+    location: "Engine Bowli, Falaknuma",
+    pricePerNight: 36000,
+    rating: 4.9,
+    reviewsCount: 640,
+    amenities: ["Nizam Heritage Architecture", "Jiva Spa", "Palace Courtyard Pool", "Fine Dining"],
+    roomType: "Palace Room",
+    category: "Luxury",
+    image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "5.2 km from Charminar"
+  },
+  {
+    name: "Taj Krishna Hyderabad",
+    destination: "Hyderabad",
+    country: "India",
+    location: "Road No. 1, Banjara Hills",
+    pricePerNight: 11500,
+    rating: 4.7,
+    reviewsCount: 510,
+    amenities: ["Outdoor Swimming Pool", "Landscaped Gardens", "Spa & Fitness Center", "Free Wi-Fi"],
+    roomType: "Luxury Grande Room",
+    category: "5-Star",
+    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "2.4 km from Hussain Sagar"
+  },
+  {
+    name: "Trident Hyderabad",
+    destination: "Hyderabad",
+    country: "India",
+    location: "Hitec City, Madhapur",
+    pricePerNight: 9800,
+    rating: 4.8,
+    reviewsCount: 430,
+    amenities: ["Infinity Pool", "Complimentary Breakfast", "Spa", "High-Speed Wi-Fi"],
+    roomType: "Premier Club Room",
+    category: "5-Star",
+    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "1.0 km from Hitec City"
+  },
+  {
+    name: "The Golkonda Hotel Hyderabad",
+    destination: "Hyderabad",
+    country: "India",
+    location: "Banjara Hills Main Road",
+    pricePerNight: 5200,
+    rating: 4.4,
+    reviewsCount: 310,
+    amenities: ["Swimming Pool", "Melange Restaurant", "Air Conditioning", "Free Wi-Fi"],
+    roomType: "Executive Suite",
+    category: "4-Star",
+    image: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "2.8 km from Birla Mandir"
+  },
+
+  // Udaipur Hotels
+  {
+    name: "Taj Lake Palace Udaipur",
+    destination: "Udaipur",
+    country: "India",
+    location: "Lake Pichola Island",
+    pricePerNight: 42000,
+    rating: 4.9,
+    reviewsCount: 720,
+    amenities: ["Private Boat Transfer", "Lake Pichola Views", "Jiva Boat Spa", "Royal Dining"],
+    roomType: "Luxury Lake View Room",
+    category: "Luxury",
+    image: "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.4 km from City Palace Jetty"
+  },
+  {
+    name: "Trident Udaipur",
+    destination: "Udaipur",
+    country: "India",
+    location: "Haridasji Ki Magri, Mulla Talai",
+    pricePerNight: 14500,
+    rating: 4.8,
+    reviewsCount: 410,
+    amenities: ["Aravalli Gardens", "Outdoor Pool", "Ayurveda Spa", "Free Wi-Fi"],
+    roomType: "Deluxe Garden View Room",
+    category: "5-Star",
+    image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "2.2 km from City Palace"
+  },
+
+  // Shimla Hotels
+  {
+    name: "The Oberoi Cecil Shimla",
+    destination: "Shimla",
+    country: "India",
+    location: "Chaura Maidan Road",
+    pricePerNight: 18500,
+    rating: 4.9,
+    reviewsCount: 390,
+    amenities: ["Heated Indoor Pool", "Colonial Heritage Atrium", "Mountain Views", "Spa"],
+    roomType: "Premier Valley View Room",
+    category: "Luxury",
+    image: "https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "1.4 km from Mall Road"
+  },
+
+  // Visakhapatnam & Mumbai Hotels
+  {
+    name: "Novotel Visakhapatnam Varun Beach",
+    destination: "Visakhapatnam",
+    country: "India",
+    location: "Beach Road, Nowroji Road",
+    pricePerNight: 7800,
+    rating: 4.6,
+    reviewsCount: 340,
+    amenities: ["Bay of Bengal Infinity Pool", "Beachfront Dining", "Spa", "Free Wi-Fi"],
+    roomType: "Sea Facing Superior Room",
+    category: "5-Star",
+    image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.1 km from RK Beach"
+  },
+  {
+    name: "The Taj Mahal Palace Mumbai",
+    destination: "Mumbai & Lonavala",
+    country: "India",
+    location: "Apollo Bunder, Colaba",
+    pricePerNight: 28000,
+    rating: 4.9,
+    reviewsCount: 980,
+    amenities: ["Gateway of India Views", "Jiva Spa", "Outdoor Pool", "10 Restaurants"],
+    roomType: "Luxury Grande Sea View",
+    category: "Luxury",
+    image: "https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.1 km from Gateway of India"
+  },
+
+  // Tokyo Hotels
+  {
+    name: "Park Hyatt Tokyo",
+    destination: "Tokyo",
+    country: "Japan",
+    location: "3-7-1-2 Nishi-Shinjuku, Shinjuku-ku",
+    pricePerNight: 45000,
+    rating: 4.9,
+    reviewsCount: 610,
+    amenities: ["Skyline Pool", "New York Grill", "Club On The Park Spa", "High-Speed Wi-Fi"],
+    roomType: "Park View King Room",
+    category: "Luxury",
+    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.8 km from Shinjuku Station"
+  },
+  {
+    name: "Shinjuku Prince Hotel",
+    destination: "Tokyo",
+    country: "Japan",
+    location: "1-30-1 Kabukicho, Shinjuku-ku",
+    pricePerNight: 12500,
+    rating: 4.4,
+    reviewsCount: 540,
+    amenities: ["Direct Station Access", "City Views", "Restaurant", "Free Wi-Fi"],
+    roomType: "Superior Twin Room",
+    category: "4-Star",
+    image: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.2 km from Shinjuku Hub"
+  },
+
+  // London Hotels
+  {
+    name: "Park Plaza Westminster Bridge London",
+    destination: "London",
+    country: "United Kingdom",
+    location: "200 Westminster Bridge Road",
+    pricePerNight: 24000,
+    rating: 4.6,
+    reviewsCount: 820,
+    amenities: ["Big Ben Views", "Indoor Swimming Pool", "Mandara Spa", "Free Wi-Fi"],
+    roomType: "Studio Suite",
+    category: "4-Star",
+    image: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80",
+    distanceFromCenter: "0.3 km from London Eye"
   }
 ];

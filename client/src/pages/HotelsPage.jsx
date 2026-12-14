@@ -92,21 +92,26 @@ export default function HotelsPage() {
       if (seq !== requestSeqRef.current) return;
 
       if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        let items = res.data.data;
+        const items = res.data.data;
         const hasLive = items.some((h) => h.source === 'OpenStreetMap');
-
-        // If backend returned no live OSM records (e.g. shared server IP throttled), enrich directly from browser
-        if (!hasLive) {
-          const osmItems = await fetchClientOsmHotels(cityTarget, filterArgs.destination === 'All' && !filterArgs.search.trim() ? 8 : 14);
-          if (seq !== requestSeqRef.current) return;
-          if (osmItems.length > 0) {
-            items = filterAndSortClientHotels(mergeUnique(items, osmItems), filterArgs);
-          }
-        }
 
         setHotels(items);
         setLiveCount(items.filter((h) => h.source === 'OpenStreetMap').length);
         setLoading(false);
+
+        // If backend returned no live OSM records (e.g. shared server IP throttled), enrich asynchronously from browser
+        if (!hasLive) {
+          const osmItems = await fetchClientOsmHotels(
+            cityTarget,
+            filterArgs.destination === 'All' && !filterArgs.search.trim() ? 8 : 14
+          );
+          if (seq !== requestSeqRef.current) return;
+          if (osmItems.length > 0) {
+            const enriched = filterAndSortClientHotels(mergeUnique(items, osmItems), filterArgs);
+            setHotels(enriched);
+            setLiveCount(enriched.filter((h) => h.source === 'OpenStreetMap').length);
+          }
+        }
         return;
       }
     } catch (err) {

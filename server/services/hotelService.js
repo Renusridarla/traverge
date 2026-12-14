@@ -6,8 +6,8 @@ const hotelByIdCache = new Map();
 const CACHE_TTL = 30 * 60 * 1000;
 
 const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter'
 ];
 
 const CATEGORY_IMAGES = {
@@ -183,7 +183,7 @@ function roomTypeFor(category) {
 async function geocodeDestination(cityQuery) {
   const geoRes = await axios.get(
     `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=1`,
-    { timeout: 4500 }
+    { timeout: 3000 }
   );
   const first = geoRes.data?.results?.[0];
   if (!first) return null;
@@ -196,26 +196,28 @@ async function geocodeDestination(cityQuery) {
 }
 
 async function queryOverpass(lat, lon) {
-  const overpassQL = `[out:json][timeout:15];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${lat},${lon});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${lat},${lon}););out body center 30;`;
+  const overpassQL = `[out:json][timeout:10];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:10000,${lat},${lon});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:10000,${lat},${lon}););out body center qt 20;`;
 
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
+  try {
+    const requests = OVERPASS_ENDPOINTS.map(async (endpoint) => {
       const res = await axios.post(
         endpoint,
         `data=${encodeURIComponent(overpassQL)}`,
         {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          timeout: 8000
+          timeout: 4500
         }
       );
-      if (Array.isArray(res.data?.elements)) {
+      if (Array.isArray(res.data?.elements) && res.data.elements.length > 0) {
         return res.data.elements;
       }
-    } catch (err) {
-      console.warn(`[HotelService] Overpass mirror failed (${endpoint}): ${err.message}`);
-    }
+      throw new Error(`Empty response from ${endpoint}`);
+    });
+    return await Promise.any(requests);
+  } catch (err) {
+    console.warn(`[HotelService] All Overpass mirrors failed or timed out: ${err.message}`);
+    return [];
   }
-  return [];
 }
 
 /**

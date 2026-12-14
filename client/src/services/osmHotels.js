@@ -4,8 +4,8 @@ const clientHotelCache = new Map();
 const CACHE_TTL = 30 * 60 * 1000;
 
 const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass-api.de/api/interpreter'
 ];
 
 const CATEGORY_IMAGES = {
@@ -343,6 +343,171 @@ export const CURATED_HOTELS_FALLBACK = [
     category: 'Luxury',
     image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80',
     distanceFromCenter: '0.1 km from Interlaken Promenade'
+  },
+  {
+    _id: 'hot-19',
+    name: 'Taj Falaknuma Palace',
+    destination: 'Hyderabad',
+    country: 'India',
+    location: 'Engine Bowli, Falaknuma',
+    pricePerNight: 36000,
+    rating: 4.9,
+    reviewsCount: 640,
+    amenities: ['Nizam Heritage Architecture', 'Jiva Spa', 'Palace Courtyard Pool', 'Fine Dining'],
+    roomType: 'Palace Room',
+    category: 'Luxury',
+    image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '5.2 km from Charminar'
+  },
+  {
+    _id: 'hot-20',
+    name: 'Taj Krishna Hyderabad',
+    destination: 'Hyderabad',
+    country: 'India',
+    location: 'Road No. 1, Banjara Hills',
+    pricePerNight: 11500,
+    rating: 4.7,
+    reviewsCount: 510,
+    amenities: ['Outdoor Swimming Pool', 'Landscaped Gardens', 'Spa & Fitness Center', 'Free Wi-Fi'],
+    roomType: 'Luxury Grande Room',
+    category: '5-Star',
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '2.4 km from Hussain Sagar'
+  },
+  {
+    _id: 'hot-21',
+    name: 'Trident Hyderabad',
+    destination: 'Hyderabad',
+    country: 'India',
+    location: 'Hitec City, Madhapur',
+    pricePerNight: 9800,
+    rating: 4.8,
+    reviewsCount: 430,
+    amenities: ['Infinity Pool', 'Complimentary Breakfast', 'Spa', 'High-Speed Wi-Fi'],
+    roomType: 'Premier Club Room',
+    category: '5-Star',
+    image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '1.0 km from Hitec City'
+  },
+  {
+    _id: 'hot-22',
+    name: 'The Golkonda Hotel Hyderabad',
+    destination: 'Hyderabad',
+    country: 'India',
+    location: 'Banjara Hills Main Road',
+    pricePerNight: 5200,
+    rating: 4.4,
+    reviewsCount: 310,
+    amenities: ['Swimming Pool', 'Melange Restaurant', 'Air Conditioning', 'Free Wi-Fi'],
+    roomType: 'Executive Suite',
+    category: '4-Star',
+    image: 'https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '2.8 km from Birla Mandir'
+  },
+  {
+    _id: 'hot-23',
+    name: 'Taj Lake Palace Udaipur',
+    destination: 'Udaipur',
+    country: 'India',
+    location: 'Lake Pichola Island',
+    pricePerNight: 42000,
+    rating: 4.9,
+    reviewsCount: 720,
+    amenities: ['Private Boat Transfer', 'Lake Pichola Views', 'Jiva Boat Spa', 'Royal Dining'],
+    roomType: 'Luxury Lake View Room',
+    category: 'Luxury',
+    image: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.4 km from City Palace Jetty'
+  },
+  {
+    _id: 'hot-24',
+    name: 'The Oberoi Cecil Shimla',
+    destination: 'Shimla',
+    country: 'India',
+    location: 'Chaura Maidan Road',
+    pricePerNight: 18500,
+    rating: 4.9,
+    reviewsCount: 390,
+    amenities: ['Heated Indoor Pool', 'Colonial Heritage Atrium', 'Mountain Views', 'Spa'],
+    roomType: 'Premier Valley View Room',
+    category: 'Luxury',
+    image: 'https://images.unsplash.com/photo-1597074866923-dc0589150358?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '1.4 km from Mall Road'
+  },
+  {
+    _id: 'hot-25',
+    name: 'Novotel Visakhapatnam Varun Beach',
+    destination: 'Visakhapatnam',
+    country: 'India',
+    location: 'Beach Road, Nowroji Road',
+    pricePerNight: 7800,
+    rating: 4.6,
+    reviewsCount: 340,
+    amenities: ['Bay of Bengal Infinity Pool', 'Beachfront Dining', 'Spa', 'Free Wi-Fi'],
+    roomType: 'Sea Facing Superior Room',
+    category: '5-Star',
+    image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.1 km from RK Beach'
+  },
+  {
+    _id: 'hot-26',
+    name: 'The Taj Mahal Palace Mumbai',
+    destination: 'Mumbai & Lonavala',
+    country: 'India',
+    location: 'Apollo Bunder, Colaba',
+    pricePerNight: 28000,
+    rating: 4.9,
+    reviewsCount: 980,
+    amenities: ['Gateway of India Views', 'Jiva Spa', 'Outdoor Pool', '10 Restaurants'],
+    roomType: 'Luxury Grande Sea View',
+    category: 'Luxury',
+    image: 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.1 km from Gateway of India'
+  },
+  {
+    _id: 'hot-27',
+    name: 'Park Hyatt Tokyo',
+    destination: 'Tokyo',
+    country: 'Japan',
+    location: '3-7-1-2 Nishi-Shinjuku, Shinjuku-ku',
+    pricePerNight: 45000,
+    rating: 4.9,
+    reviewsCount: 610,
+    amenities: ['Skyline Pool', 'New York Grill', 'Club On The Park Spa', 'High-Speed Wi-Fi'],
+    roomType: 'Park View King Room',
+    category: 'Luxury',
+    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.8 km from Shinjuku Station'
+  },
+  {
+    _id: 'hot-28',
+    name: 'Shinjuku Prince Hotel',
+    destination: 'Tokyo',
+    country: 'Japan',
+    location: '1-30-1 Kabukicho, Shinjuku-ku',
+    pricePerNight: 12500,
+    rating: 4.4,
+    reviewsCount: 540,
+    amenities: ['Direct Station Access', 'City Views', 'Restaurant', 'Free Wi-Fi'],
+    roomType: 'Superior Twin Room',
+    category: '4-Star',
+    image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.2 km from Shinjuku Hub'
+  },
+  {
+    _id: 'hot-29',
+    name: 'Park Plaza Westminster Bridge London',
+    destination: 'London',
+    country: 'United Kingdom',
+    location: '200 Westminster Bridge Road',
+    pricePerNight: 24000,
+    rating: 4.6,
+    reviewsCount: 820,
+    amenities: ['Big Ben Views', 'Indoor Swimming Pool', 'Mandara Spa', 'Free Wi-Fi'],
+    roomType: 'Studio Suite',
+    category: '4-Star',
+    image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.3 km from London Eye'
   }
 ];
 
@@ -439,22 +604,23 @@ export async function fetchClientOsmHotels(rawDestination, limit = 14) {
     const first = geoRes.data?.results?.[0];
     if (!first) return [];
 
-    const ql = `[out:json][timeout:15];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${first.latitude},${first.longitude});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${first.latitude},${first.longitude}););out body center 25;`;
+    const ql = `[out:json][timeout:10];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:10000,${first.latitude},${first.longitude});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:10000,${first.latitude},${first.longitude}););out body center qt 20;`;
 
     let elements = [];
-    for (const endpoint of OVERPASS_ENDPOINTS) {
-      try {
+    try {
+      const requests = OVERPASS_ENDPOINTS.map(async (endpoint) => {
         const res = await axios.post(endpoint, `data=${encodeURIComponent(ql)}`, {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          timeout: 7000
+          timeout: 5000
         });
-        if (Array.isArray(res.data?.elements)) {
-          elements = res.data.elements;
-          break;
+        if (Array.isArray(res.data?.elements) && res.data.elements.length > 0) {
+          return res.data.elements;
         }
-      } catch {
-        // Try next mirror
-      }
+        throw new Error(`Empty response from ${endpoint}`);
+      });
+      elements = await Promise.any(requests);
+    } catch {
+      elements = [];
     }
 
     const seen = new Set();
