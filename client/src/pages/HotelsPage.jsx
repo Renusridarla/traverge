@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
-import { Search, Building2, Filter, AlertCircle, ArrowUpDown, RefreshCw, CheckSquare } from 'lucide-react';
+import { Search, Building2, AlertCircle, ArrowUpDown, RefreshCw, Globe } from 'lucide-react';
 
 export default function HotelsPage() {
   const [hotels, setHotels] = useState([]);
+  const [liveCount, setLiveCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   // Filters state
@@ -16,10 +17,28 @@ export default function HotelsPage() {
   const [maxPrice, setMaxPrice] = useState(80000);
 
   const categories = ['All', 'Budget', '3-Star', '4-Star', '5-Star', 'Luxury', 'Resort', 'Boutique', 'Hostel'];
-  
+
   const destinationsList = [
-    'All', 'North Goa', 'South Goa', 'Manali', 'Jaipur', 'Munnar', 'Alleppey & Wayanad',
-    'Ladakh (Leh)', 'Maldives', 'Bangkok & Phuket', 'Bali & Ubud', 'Singapore', 'Dubai & Abu Dhabi', 'Paris', 'Switzerland (Interlaken & Zurich)'
+    'All',
+    'North Goa',
+    'South Goa',
+    'Manali',
+    'Jaipur',
+    'Munnar',
+    'Alleppey & Wayanad',
+    'Hyderabad',
+    'Udaipur',
+    'Shimla',
+    'Ladakh (Leh)',
+    'Maldives',
+    'Bangkok & Phuket',
+    'Bali & Ubud',
+    'Singapore',
+    'Dubai & Abu Dhabi',
+    'Paris',
+    'Switzerland (Interlaken & Zurich)',
+    'Tokyo',
+    'London'
   ];
 
   const fallbackHotels = [
@@ -107,7 +126,7 @@ export default function HotelsPage() {
     try {
       let query = '/api/hotels?';
       const params = [];
-      if (search) params.push(`search=${encodeURIComponent(search)}`);
+      if (search.trim()) params.push(`search=${encodeURIComponent(search.trim())}`);
       if (selectedDestination !== 'All') params.push(`destination=${encodeURIComponent(selectedDestination)}`);
       if (selectedCategory !== 'All') params.push(`category=${encodeURIComponent(selectedCategory)}`);
       if (minRating !== '0') params.push(`minRating=${minRating}`);
@@ -117,14 +136,17 @@ export default function HotelsPage() {
       query += params.join('&');
 
       const res = await axios.get(query);
-      if (res.data?.success && res.data.data.length > 0) {
+      if (res.data?.success && Array.isArray(res.data.data)) {
         setHotels(res.data.data);
+        setLiveCount(res.data.liveCount || res.data.data.filter(h => h.source === 'OpenStreetMap').length);
       } else {
         setHotels(getFilteredFallback());
+        setLiveCount(0);
       }
     } catch (err) {
       console.warn('Backend hotel query notice, loading fallback hotels');
       setHotels(getFilteredFallback());
+      setLiveCount(0);
     } finally {
       setLoading(false);
     }
@@ -159,13 +181,13 @@ export default function HotelsPage() {
         </div>
         <h1 className="text-3xl sm:text-4xl font-black">Hotels, Resorts & Stays</h1>
         <p className="text-sm font-normal text-gray-400 leading-relaxed max-w-3xl">
-          Browse luxury resorts, 5-star hotels, boutique stays, and backpacker hostels across popular domestic and international destinations with estimated rates in INR.
+          Browse real hotels, resorts, boutique stays, and hostels powered by live OpenStreetMap data alongside curated stays across India and worldwide destinations.
         </p>
 
         {/* Disclaimer Pill */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#0B0F14] text-gray-300 text-xs font-medium border border-[#232E3C]">
           <AlertCircle className="w-4 h-4 text-[#FFF449] shrink-0" />
-          <span>Note: Prices shown are estimated rates for development/demo purposes.</span>
+          <span>Real property names & locations via OpenStreetMap Overpass API. Nightly prices are estimated INR rates for trip planning.</span>
         </div>
       </div>
 
@@ -180,7 +202,7 @@ export default function HotelsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search hotel name, location, or destination..."
+              placeholder="Search any city or hotel (e.g. Hyderabad, Udaipur, Tokyo, Taj)..."
               className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-[#0B0F14] border border-[#232E3C] text-white font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-[#FFF449]"
             />
           </div>
@@ -273,16 +295,22 @@ export default function HotelsPage() {
       </div>
 
       {/* Grid Results Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-bold text-white">
           Showing {hotels.length} Hotel Record(s)
         </h2>
+        {liveCount > 0 && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#131920] border border-[#B2D959]/40 text-[#B2D959] text-xs font-bold">
+            <Globe className="w-3.5 h-3.5" />
+            <span>{liveCount} Live OpenStreetMap Listings</span>
+          </span>
+        )}
       </div>
 
       {/* Hotel Cards Grid */}
       {loading ? (
         <div className="py-20 text-center text-gray-400 font-semibold">
-          Loading hotel options...
+          Fetching real hotel listings & curated stays...
         </div>
       ) : hotels.length === 0 ? (
         <div className="bg-[#131920] rounded-3xl p-12 text-center text-gray-400 font-medium space-y-4 border border-[#232E3C]">
