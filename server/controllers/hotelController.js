@@ -1,4 +1,5 @@
 import Hotel from '../models/Hotel.js';
+import { isDBConnected } from '../config/db.js';
 import { hotelsData } from '../seed/hotelsData.js';
 import { fetchRealHotels, findCachedHotelById } from '../services/hotelService.js';
 
@@ -79,13 +80,15 @@ export const getHotels = async (req, res) => {
     const { destination, city, category, minPrice, maxPrice, minRating, sort, search } = req.query;
 
     let baseHotels = [];
-    try {
-      const dbHotels = await Hotel.find({}).lean();
-      if (dbHotels && dbHotels.length > 0) {
-        baseHotels = dbHotels;
+    if (isDBConnected()) {
+      try {
+        const dbHotels = await Hotel.find({}).lean();
+        if (dbHotels && dbHotels.length > 0) {
+          baseHotels = dbHotels;
+        }
+      } catch (dbErr) {
+        console.warn('[Hotel DB Notice] Using seed fallback data');
       }
-    } catch (dbErr) {
-      console.warn('[Hotel DB Notice] Using seed fallback data');
     }
 
     if (baseHotels.length === 0) {
@@ -133,7 +136,7 @@ export const getHotelById = async (req, res) => {
   try {
     let hotel = findCachedHotelById(req.params.id);
 
-    if (!hotel) {
+    if (!hotel && isDBConnected()) {
       try {
         if (req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
           hotel = await Hotel.findById(req.params.id);

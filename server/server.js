@@ -36,9 +36,11 @@ app.get('/api/health', (req, res) => {
 
 let PORT = parseInt(process.env.PORT, 10) || 5000;
 
-// Initialize DB and Seeder
-connectDB().then(() => {
-  seedDatabase();
+// Initialize DB and Seeder only when a DB connection is established
+connectDB().then((connected) => {
+  if (connected) {
+    seedDatabase();
+  }
 });
 
 if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {

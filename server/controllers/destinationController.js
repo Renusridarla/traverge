@@ -1,4 +1,5 @@
 import Destination from '../models/Destination.js';
+import { isDBConnected } from '../config/db.js';
 import { indianDestinations, internationalDestinations } from '../seed/destinationsData.js';
 
 const allSeedDestinations = [...indianDestinations, ...internationalDestinations];
@@ -64,10 +65,12 @@ export const getDestinations = async (req, res) => {
     }
 
     let destinations = [];
-    try {
-      destinations = await Destination.find(query).sort({ isPopular: -1, rating: -1 });
-    } catch (dbErr) {
-      console.warn('[Destination DB Notice] Using seed fallback data');
+    if (isDBConnected()) {
+      try {
+        destinations = await Destination.find(query).sort({ isPopular: -1, rating: -1 });
+      } catch (dbErr) {
+        console.warn('[Destination DB Notice] Using seed fallback data');
+      }
     }
 
     if (!destinations || destinations.length === 0) {
@@ -87,14 +90,16 @@ export const getDestinationById = async (req, res) => {
     const { id } = req.params;
     let destination;
 
-    try {
-      if (id.match(/^[0-9a-fA-F]{24}$/)) {
-        destination = await Destination.findById(id);
-      } else {
-        destination = await Destination.findOne({ name: { $regex: id, $options: 'i' } });
+    if (isDBConnected()) {
+      try {
+        if (id.match(/^[0-9a-fA-F]{24}$/)) {
+          destination = await Destination.findById(id);
+        } else {
+          destination = await Destination.findOne({ name: { $regex: id, $options: 'i' } });
+        }
+      } catch (dbErr) {
+        console.warn('[Destination DB Notice] Using seed fallback for ID search');
       }
-    } catch (dbErr) {
-      console.warn('[Destination DB Notice] Using seed fallback for ID search');
     }
 
     if (!destination) {

@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
+import {
+  CURATED_HOTELS_FALLBACK,
+  fetchClientOsmHotels,
+  filterAndSortClientHotels
+} from '../services/osmHotels';
 import { Search, Building2, AlertCircle, ArrowUpDown, RefreshCw, Globe } from 'lucide-react';
 
 export default function HotelsPage() {
@@ -41,88 +46,29 @@ export default function HotelsPage() {
     'London'
   ];
 
-  const fallbackHotels = [
-    {
-      _id: 'hot-1',
-      name: 'Taj Fort Aguada Resort & Spa',
-      destination: 'Goa',
-      location: 'Sinquerim Beach, Candolim',
-      pricePerNight: 16500,
-      rating: 4.8,
-      reviewsCount: 340,
-      amenities: ['Ocean View Pool', 'Private Beach', 'Ayurveda Spa', 'Fine Dining'],
-      roomType: 'Sea View Deluxe Cottage',
-      category: 'Luxury',
-      image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
-      distanceFromCenter: '0.2 km from beach'
-    },
-    {
-      _id: 'hot-2',
-      name: 'The Grand Dragon & Spa Manali',
-      destination: 'Manali',
-      location: 'Log Huts Area, Old Manali',
-      pricePerNight: 9500,
-      rating: 4.7,
-      reviewsCount: 290,
-      amenities: ['Mountain View Balcony', 'Heated Pool', 'Fireside Lounge', 'Spa'],
-      roomType: 'Luxury Snow View Suite',
-      category: '5-Star',
-      image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80',
-      distanceFromCenter: '1.2 km from Mall Road'
-    },
-    {
-      _id: 'hot-3',
-      name: 'Soneva Jani Resort Maldives',
-      destination: 'Maldives',
-      location: 'Noonu Atoll',
-      pricePerNight: 85000,
-      rating: 4.9,
-      reviewsCount: 410,
-      amenities: ['Private Pool', 'Overwater Slide', 'Personal Butler', 'Underwater Dining'],
-      roomType: '1-Bedroom Water Retreat with Slide',
-      category: 'Luxury',
-      image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
-      distanceFromCenter: 'Atoll Private Lagoon'
-    },
-    {
-      _id: 'hot-4',
-      name: 'Rambagh Palace Jaipur',
-      destination: 'Jaipur',
-      location: 'Bhawani Singh Road, Jaipur',
-      pricePerNight: 35000,
-      rating: 4.9,
-      reviewsCount: 520,
-      amenities: ['Royal Gardens', 'Jharokha Dining', 'Jiva Grande Spa', 'Peacock Courtyard'],
-      roomType: 'Palace Room',
-      category: 'Luxury',
-      image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
-      distanceFromCenter: '2.5 km from City Palace'
+  const mergeUnique = (primary, secondary) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of [...primary, ...secondary]) {
+      const key = (item.name || '').trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(item);
     }
-  ];
-
-  const getFilteredFallback = () => {
-    let list = fallbackHotels;
-    if (selectedDestination !== 'All') {
-      list = list.filter(h => h.destination && h.destination.toLowerCase().includes(selectedDestination.toLowerCase()));
-    }
-    if (selectedCategory !== 'All') {
-      list = list.filter(h => h.category && h.category.toLowerCase().includes(selectedCategory.toLowerCase()));
-    }
-    if (minRating !== '0') {
-      list = list.filter(h => h.rating >= Number(minRating));
-    }
-    if (search) {
-      const s = search.toLowerCase();
-      list = list.filter(h =>
-        h.name.toLowerCase().includes(s) ||
-        (h.destination && h.destination.toLowerCase().includes(s))
-      );
-    }
-    return list;
+    return out;
   };
 
   const fetchHotels = async () => {
     setLoading(true);
+    const filterArgs = {
+      destination: selectedDestination,
+      category: selectedCategory,
+      minRating,
+      maxPrice,
+      sort,
+      search
+    };
+
     try {
       let query = '/api/hotels?';
       const params = [];
@@ -135,39 +81,92 @@ export default function HotelsPage() {
 
       query += params.join('&');
 
-      const res = await axios.get(query);
-      if (res.data?.success && Array.isArray(res.data.data)) {
-        setHotels(res.data.data);
-        setLiveCount(res.data.liveCount || res.data.data.filter(h => h.source === 'OpenStreetMap').length);
-      } else {
-        setHotels(getFilteredFallback());
-        setLiveCount(0);
+      const res = await axios.get(query, { timeout: 6500 });
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        let items = res.data.data;
+        const hasLive = items.some((h) => h.source === 'OpenStreetMap');
+
+        // If backend returned no live OSM records for a specific city/search, try browser Overpass lookup
+        const cityTarget =
+          (selectedDestination !== 'All' && selectedDestination) ||
+          (search.trim().length >= 3 && search.trim());
+        if (!hasLive && cityTarget) {
+          const osmItems = await fetchClientOsmHotels(cityTarget, 14);
+          if (osmItems.length > 0) {
+            items = filterAndSortClientHotels(mergeUnique(items, osmItems), filterArgs);
+          }
+        }
+
+        setHotels(items);
+        setLiveCount(items.filter((h) => h.source === 'OpenStreetMap').length);
+        return;
       }
     } catch (err) {
-      console.warn('Backend hotel query notice, loading fallback hotels');
-      setHotels(getFilteredFallback());
-      setLiveCount(0);
-    } finally {
-      setLoading(false);
+      console.warn('Backend hotel query notice, switching to direct OSM + curated fallback');
     }
+
+    // Client-side fallback: curated catalog + live browser OpenStreetMap lookup
+    const targetCity =
+      (selectedDestination !== 'All' && selectedDestination) ||
+      (search.trim().length >= 3 ? search.trim() : 'Goa');
+
+    const osmFallback = await fetchClientOsmHotels(targetCity, 14);
+    const combined = mergeUnique(CURATED_HOTELS_FALLBACK, osmFallback);
+    const filtered = filterAndSortClientHotels(combined, filterArgs);
+
+    setHotels(filtered);
+    setLiveCount(filtered.filter((h) => h.source === 'OpenStreetMap').length);
   };
 
   useEffect(() => {
-    fetchHotels();
+    let active = true;
+    (async () => {
+      await fetchHotels();
+      if (active) setLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
   }, [selectedDestination, selectedCategory, minRating, sort, maxPrice]);
 
-  const handleSearchSubmit = (e) => {
+  const handleSearchSubmit = async (e) => {
     e.preventDefault();
-    fetchHotels();
+    await fetchHotels();
+    setLoading(false);
   };
 
-  const handleResetFilters = () => {
+  const handleResetFilters = async () => {
     setSearch('');
     setSelectedDestination('All');
     setSelectedCategory('All');
     setMinRating('0');
     setSort('popularity');
     setMaxPrice(80000);
+    // Refresh immediately if dropdown filters were already at defaults
+    if (
+      selectedDestination === 'All' &&
+      selectedCategory === 'All' &&
+      minRating === '0' &&
+      sort === 'popularity' &&
+      maxPrice === 80000
+    ) {
+      setLoading(true);
+      try {
+        const res = await axios.get('/api/hotels?sort=popularity&maxPrice=80000', { timeout: 6500 });
+        if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+          setHotels(res.data.data);
+          setLiveCount(res.data.data.filter((h) => h.source === 'OpenStreetMap').length);
+        } else {
+          setHotels(CURATED_HOTELS_FALLBACK);
+          setLiveCount(0);
+        }
+      } catch {
+        setHotels(CURATED_HOTELS_FALLBACK);
+        setLiveCount(0);
+      } finally {
+        setLoading(false);
+      }
+    }
   };
 
   return (

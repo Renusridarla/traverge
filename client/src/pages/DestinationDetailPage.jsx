@@ -3,6 +3,11 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import WeatherWidget from '../components/WeatherWidget';
 import HotelCard from '../components/HotelCard';
+import {
+  CURATED_HOTELS_FALLBACK,
+  fetchClientOsmHotels,
+  filterAndSortClientHotels
+} from '../services/osmHotels';
 import { MapPin, Calendar, IndianRupee, Star, Sparkles, Sun, Utensils, Compass, ArrowLeft, CheckCircle } from 'lucide-react';
 
 export default function DestinationDetailPage() {
@@ -80,40 +85,56 @@ export default function DestinationDetailPage() {
   ];
 
   useEffect(() => {
-    const fetchDetail = async () => {
-      setLoading(true);
-      setError(null);
+    const loadHotelsForDestination = async (destName) => {
       try {
-        const destRes = await axios.get(`/api/destinations/${encodeURIComponent(id)}`);
-        if (destRes.data?.success && destRes.data.data) {
-          const destData = destRes.data.data;
-          setDestination(destData);
-
-          try {
-            const hotelRes = await axios.get(`/api/hotels?destination=${encodeURIComponent(destData.name)}`);
-            if (hotelRes.data?.success) {
-              setHotels(hotelRes.data.data);
-            }
-          } catch (hErr) {
-            console.warn('Hotels load notice');
-          }
-        } else {
-          findFallbackDestination();
+        const hotelRes = await axios.get(`/api/hotels?destination=${encodeURIComponent(destName)}`, { timeout: 6000 });
+        if (hotelRes.data?.success && Array.isArray(hotelRes.data.data) && hotelRes.data.data.length > 0) {
+          setHotels(hotelRes.data.data);
+          return;
         }
-      } catch (err) {
-        findFallbackDestination();
-      } finally {
-        setLoading(false);
+      } catch (hErr) {
+        console.warn('Backend hotels load notice, switching to live OSM + curated fallback');
       }
+
+      const curated = filterAndSortClientHotels(CURATED_HOTELS_FALLBACK, { destination: destName });
+      const liveOsm = await fetchClientOsmHotels(destName, 8);
+      const seen = new Set();
+      const merged = [...curated, ...liveOsm].filter((h) => {
+        const k = (h.name || '').toLowerCase();
+        if (!k || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      setHotels(merged);
     };
 
-    const findFallbackDestination = () => {
+    const findFallbackDestination = async () => {
       const idDecoded = decodeURIComponent(id || '').toLowerCase();
       const match = fallbackDestinations.find(
         d => d.name.toLowerCase() === idDecoded || d.name.toLowerCase().includes(idDecoded)
       ) || fallbackDestinations[0];
 
       setDestination(match);
+      await loadHotelsForDestination(match.name);
+    };
+
+    const fetchDetail = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const destRes = await axios.get(`/api/destinations/${encodeURIComponent(id)}`, { timeout: 6000 });
+        if (destRes.data?.success && destRes.data.data) {
+          const destData = destRes.data.data;
+          setDestination(destData);
+          await loadHotelsForDestination(destData.name);
+        } else {
+          await findFallbackDestination();
+        }
+      } catch (err) {
+        await findFallbackDestination();
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchDetail();
