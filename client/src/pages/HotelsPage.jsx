@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import HotelCard from '../components/HotelCard';
 import {
@@ -20,6 +20,8 @@ export default function HotelsPage() {
   const [minRating, setMinRating] = useState('0');
   const [sort, setSort] = useState('popularity');
   const [maxPrice, setMaxPrice] = useState(80000);
+
+  const requestSeqRef = useRef(0);
 
   const categories = ['All', 'Budget', '3-Star', '4-Star', '5-Star', 'Luxury', 'Resort', 'Boutique', 'Hostel'];
 
@@ -58,9 +60,11 @@ export default function HotelsPage() {
     return out;
   };
 
-  const fetchHotels = async () => {
+  const fetchHotels = async (overrideFilters = null) => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
-    const filterArgs = {
+
+    const filterArgs = overrideFilters || {
       destination: selectedDestination,
       category: selectedCategory,
       minRating,
@@ -69,29 +73,32 @@ export default function HotelsPage() {
       search
     };
 
+    const cityTarget =
+      (filterArgs.destination !== 'All' && filterArgs.destination) ||
+      (filterArgs.search.trim().length >= 3 ? filterArgs.search.trim() : 'Goa');
+
     try {
-      let query = '/api/hotels?';
       const params = [];
-      if (search.trim()) params.push(`search=${encodeURIComponent(search.trim())}`);
-      if (selectedDestination !== 'All') params.push(`destination=${encodeURIComponent(selectedDestination)}`);
-      if (selectedCategory !== 'All') params.push(`category=${encodeURIComponent(selectedCategory)}`);
-      if (minRating !== '0') params.push(`minRating=${minRating}`);
-      if (maxPrice) params.push(`maxPrice=${maxPrice}`);
-      if (sort) params.push(`sort=${sort}`);
+      if (filterArgs.search.trim()) params.push(`search=${encodeURIComponent(filterArgs.search.trim())}`);
+      if (filterArgs.destination !== 'All') params.push(`destination=${encodeURIComponent(filterArgs.destination)}`);
+      if (filterArgs.category !== 'All') params.push(`category=${encodeURIComponent(filterArgs.category)}`);
+      if (filterArgs.minRating !== '0') params.push(`minRating=${filterArgs.minRating}`);
+      if (filterArgs.maxPrice) params.push(`maxPrice=${filterArgs.maxPrice}`);
+      if (filterArgs.sort) params.push(`sort=${filterArgs.sort}`);
 
-      query += params.join('&');
+      const query = `/api/hotels?${params.join('&')}`;
+      const res = await axios.get(query, { timeout: 8500 });
 
-      const res = await axios.get(query, { timeout: 6500 });
+      if (seq !== requestSeqRef.current) return;
+
       if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
         let items = res.data.data;
         const hasLive = items.some((h) => h.source === 'OpenStreetMap');
 
-        // If backend returned no live OSM records for a specific city/search, try browser Overpass lookup
-        const cityTarget =
-          (selectedDestination !== 'All' && selectedDestination) ||
-          (search.trim().length >= 3 && search.trim());
-        if (!hasLive && cityTarget) {
-          const osmItems = await fetchClientOsmHotels(cityTarget, 14);
+        // If backend returned no live OSM records (e.g. shared server IP throttled), enrich directly from browser
+        if (!hasLive) {
+          const osmItems = await fetchClientOsmHotels(cityTarget, filterArgs.destination === 'All' && !filterArgs.search.trim() ? 8 : 14);
+          if (seq !== requestSeqRef.current) return;
           if (osmItems.length > 0) {
             items = filterAndSortClientHotels(mergeUnique(items, osmItems), filterArgs);
           }
@@ -99,73 +106,59 @@ export default function HotelsPage() {
 
         setHotels(items);
         setLiveCount(items.filter((h) => h.source === 'OpenStreetMap').length);
+        setLoading(false);
         return;
       }
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       console.warn('Backend hotel query notice, switching to direct OSM + curated fallback');
     }
 
-    // Client-side fallback: curated catalog + live browser OpenStreetMap lookup
-    const targetCity =
-      (selectedDestination !== 'All' && selectedDestination) ||
-      (search.trim().length >= 3 ? search.trim() : 'Goa');
+    const osmFallback = await fetchClientOsmHotels(cityTarget, 14);
+    if (seq !== requestSeqRef.current) return;
 
-    const osmFallback = await fetchClientOsmHotels(targetCity, 14);
     const combined = mergeUnique(CURATED_HOTELS_FALLBACK, osmFallback);
     const filtered = filterAndSortClientHotels(combined, filterArgs);
 
     setHotels(filtered);
     setLiveCount(filtered.filter((h) => h.source === 'OpenStreetMap').length);
-  };
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      await fetchHotels();
-      if (active) setLoading(false);
-    })();
-    return () => {
-      active = false;
-    };
-  }, [selectedDestination, selectedCategory, minRating, sort, maxPrice]);
-
-  const handleSearchSubmit = async (e) => {
-    e.preventDefault();
-    await fetchHotels();
     setLoading(false);
   };
 
-  const handleResetFilters = async () => {
+  useEffect(() => {
+    fetchHotels();
+  }, [selectedDestination, selectedCategory, minRating, sort, maxPrice]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    fetchHotels();
+  };
+
+  const handleResetFilters = () => {
+    const defaults = {
+      destination: 'All',
+      category: 'All',
+      minRating: '0',
+      maxPrice: 80000,
+      sort: 'popularity',
+      search: ''
+    };
+    const alreadyAtDefaultSelects =
+      selectedDestination === 'All' &&
+      selectedCategory === 'All' &&
+      minRating === '0' &&
+      sort === 'popularity' &&
+      maxPrice === 80000;
+
     setSearch('');
     setSelectedDestination('All');
     setSelectedCategory('All');
     setMinRating('0');
     setSort('popularity');
     setMaxPrice(80000);
-    // Refresh immediately if dropdown filters were already at defaults
-    if (
-      selectedDestination === 'All' &&
-      selectedCategory === 'All' &&
-      minRating === '0' &&
-      sort === 'popularity' &&
-      maxPrice === 80000
-    ) {
-      setLoading(true);
-      try {
-        const res = await axios.get('/api/hotels?sort=popularity&maxPrice=80000', { timeout: 6500 });
-        if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
-          setHotels(res.data.data);
-          setLiveCount(res.data.data.filter((h) => h.source === 'OpenStreetMap').length);
-        } else {
-          setHotels(CURATED_HOTELS_FALLBACK);
-          setLiveCount(0);
-        }
-      } catch {
-        setHotels(CURATED_HOTELS_FALLBACK);
-        setLiveCount(0);
-      } finally {
-        setLoading(false);
-      }
+
+    if (alreadyAtDefaultSelects) {
+      fetchHotels(defaults);
     }
   };
 

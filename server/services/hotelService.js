@@ -196,14 +196,7 @@ async function geocodeDestination(cityQuery) {
 }
 
 async function queryOverpass(lat, lon) {
-  const overpassQL = `
-    [out:json][timeout:10];
-    (
-      node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:15000,${lat},${lon});
-      way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:15000,${lat},${lon});
-    );
-    out center tags 30;
-  `;
+  const overpassQL = `[out:json][timeout:15];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${lat},${lon});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${lat},${lon}););out body center 30;`;
 
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
@@ -212,7 +205,7 @@ async function queryOverpass(lat, lon) {
         `data=${encodeURIComponent(overpassQL)}`,
         {
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          timeout: 6500
+          timeout: 8000
         }
       );
       if (Array.isArray(res.data?.elements)) {

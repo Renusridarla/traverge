@@ -105,6 +105,21 @@ export const CURATED_HOTELS_FALLBACK = [
     distanceFromCenter: '1.2 km from Mall Road'
   },
   {
+    _id: 'hot-4b',
+    name: 'Pinecrest Heritage Lodge',
+    destination: 'Manali',
+    country: 'India',
+    location: 'Hadimba Temple Road',
+    pricePerNight: 3200,
+    rating: 4.2,
+    reviewsCount: 140,
+    amenities: ['Free Wi-Fi', 'Mountain Views', 'Bonfire Evening', 'Room Service'],
+    roomType: 'Deluxe Cedar Room',
+    category: '3-Star',
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.5 km from Hadimba Temple'
+  },
+  {
     _id: 'hot-5',
     name: 'Zostel Manali Backpacker Hostel',
     destination: 'Manali',
@@ -238,6 +253,21 @@ export const CURATED_HOTELS_FALLBACK = [
     category: '5-Star',
     image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=800&q=80',
     distanceFromCenter: '3.5 km from Patong Nightlife'
+  },
+  {
+    _id: 'hot-13b',
+    name: 'The Sukosol Hotel Bangkok',
+    destination: 'Bangkok & Phuket',
+    country: 'Thailand',
+    location: 'Phaya Thai, Bangkok City',
+    pricePerNight: 5500,
+    rating: 4.4,
+    reviewsCount: 310,
+    amenities: ['Rooftop Swimming Pool', 'Lotus Spa', 'Near Skytrain Station', 'Buffet Restaurant'],
+    roomType: 'Executive City Room',
+    category: '4-Star',
+    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80',
+    distanceFromCenter: '0.2 km from BTS Skytrain'
   },
   {
     _id: 'hot-14',
@@ -409,7 +439,7 @@ export async function fetchClientOsmHotels(rawDestination, limit = 14) {
     const first = geoRes.data?.results?.[0];
     if (!first) return [];
 
-    const ql = `[out:json][timeout:10];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:15000,${first.latitude},${first.longitude});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:15000,${first.latitude},${first.longitude}););out center tags 25;`;
+    const ql = `[out:json][timeout:15];(node["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${first.latitude},${first.longitude});way["tourism"~"^(hotel|resort|hostel|guest_house|motel)$"]["name"](around:20000,${first.latitude},${first.longitude}););out body center 25;`;
 
     let elements = [];
     for (const endpoint of OVERPASS_ENDPOINTS) {
